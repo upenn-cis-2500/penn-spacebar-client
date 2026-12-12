@@ -79,12 +79,152 @@ export function LoginPage() {
         <Button className="w-full" disabled={busy}>
           {busy ? "Signing in…" : ticket ? "Verify" : "Sign in"}
         </Button>
-        <p className="text-sm text-muted">
-          Need an account?{" "}
-          <Link to="/register" className="text-accent hover:underline">
-            Register
+        <p className="flex justify-between text-sm text-muted">
+          <Link to="/forgot-password" className="text-accent hover:underline">
+            Forgot password?
           </Link>
+          <span>
+            Need an account?{" "}
+            <Link to="/register" className="text-accent hover:underline">
+              Register
+            </Link>
+          </span>
         </p>
+      </form>
+    </Shell>
+  );
+}
+
+export function ForgotPasswordPage() {
+  const [login, setLogin] = useState("");
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await auth.forgot(login);
+      setSent(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Shell title="Reset your password" subtitle="We'll email you a reset link">
+      {sent ? (
+        <div className="space-y-4 text-center">
+          <p className="text-sm text-muted">
+            If that account exists, a password reset link has been sent to it.
+          </p>
+          <Link to="/login" className="text-sm text-accent hover:underline">
+            Back to sign in
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="login">Email</Label>
+            <Input
+              id="login"
+              type="email"
+              autoComplete="username"
+              autoFocus
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              required
+            />
+          </div>
+          {error && <p className="text-sm text-danger">{error}</p>}
+          <Button className="w-full" disabled={busy}>
+            {busy ? "Sending…" : "Send reset link"}
+          </Button>
+          <p className="text-sm text-muted">
+            <Link to="/login" className="text-accent hover:underline">
+              Back to sign in
+            </Link>
+          </p>
+        </form>
+      )}
+    </Shell>
+  );
+}
+
+export function ResetPasswordPage() {
+  const finish = useFinish();
+  const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!token)
+    return (
+      <Shell title="Reset your password" subtitle="This link is missing its reset token">
+        <p className="text-sm text-muted">
+          Open a reset link from your email, or{" "}
+          <Link to="/forgot-password" className="text-accent hover:underline">
+            request a new one
+          </Link>
+          .
+        </p>
+      </Shell>
+    );
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password !== confirm) {
+      setError("Passwords don't match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await auth.reset(password, token);
+      if (res.token) finish(res.token);
+      else setError("Password reset, but no session was returned. Try signing in.");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Shell title="Choose a new password" subtitle="You'll be signed in once it's set">
+      <form onSubmit={submit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="password">New password</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            autoFocus
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm">Confirm new password</Label>
+          <Input
+            id="confirm"
+            type="password"
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+        </div>
+        {error && <p className="text-sm text-danger">{error}</p>}
+        <Button className="w-full" disabled={busy}>
+          {busy ? "Saving…" : "Reset password"}
+        </Button>
       </form>
     </Shell>
   );

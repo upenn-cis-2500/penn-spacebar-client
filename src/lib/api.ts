@@ -111,6 +111,10 @@ export const auth = {
   register: (body: { username: string; email: string; password: string; date_of_birth: string }) =>
     api<LoginResponse>("/auth/register", { method: "POST", json: { ...body, consent: true } }),
   me: () => api<User>("/users/@me"),
+  // Ask the server to email a reset link (204, no body).
+  forgot: (login: string) => api<null>("/auth/forgot", { method: "POST", json: { login } }),
+  // Complete a reset with the token from the link fragment; returns a fresh session token.
+  reset: (password: string, token: string) => api<LoginResponse>("/auth/reset", { method: "POST", json: { password, token } }),
 };
 
 /** CDN helpers. */
