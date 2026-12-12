@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { auth, tokenStore } from "@/lib/api";
+import { pendingInvite } from "@/lib/invite";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { useStore } from "@/store";
@@ -26,11 +27,19 @@ function useFinish() {
   return (token: string) => {
     tokenStore.set(token);
     start(token);
-    navigate("/channels/@me", { replace: true });
+    // Came here from an invite link: go back and accept it.
+    const invite = pendingInvite.get();
+    navigate(invite ? `/invite/${invite}` : "/channels/@me", { replace: true });
   };
 }
 
+/** Signed-in users who land on /login (e.g. via an old bookmark) go straight to the app. */
+function useAlreadySignedIn() {
+  return !!tokenStore.get();
+}
+
 export function LoginPage() {
+  const signedIn = useAlreadySignedIn();
   const finish = useFinish();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -54,6 +63,8 @@ export function LoginPage() {
       setBusy(false);
     }
   }
+
+  if (signedIn) return <Navigate to={pendingInvite.get() ? `/invite/${pendingInvite.get()}` : "/channels/@me"} replace />;
 
   return (
     <Shell title="Welcome back!" subtitle="Sign in to your Spacebar account">

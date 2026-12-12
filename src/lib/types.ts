@@ -29,6 +29,7 @@ export interface Channel {
   parent_id?: string | null;
   recipients?: User[];
   last_message_id?: string | null;
+  owner_id?: string | null;
 }
 
 export interface Role {
@@ -46,6 +47,7 @@ export interface Guild {
   owner_id?: string;
   channels: Channel[];
   roles: Role[];
+  joined_at?: string;
 }
 
 export interface Member {
@@ -66,6 +68,17 @@ export interface Attachment {
   size: number;
 }
 
+export interface Emoji {
+  id?: string | null;
+  name: string;
+}
+
+export interface Reaction {
+  emoji: Emoji;
+  count: number;
+  me?: boolean;
+}
+
 export interface Message {
   id: string;
   channel_id: string;
@@ -75,6 +88,14 @@ export interface Message {
   timestamp: string;
   edited_timestamp?: string | null;
   attachments: Attachment[];
+  reactions?: Reaction[];
+  mentions?: User[];
+  mention_roles?: string[];
+  mention_everyone?: boolean;
+  message_reference?: { message_id?: string; channel_id?: string; guild_id?: string } | null;
+  referenced_message?: Message | null;
+  webhook_id?: string | null;
+  type?: number;
   nonce?: string;
   /** Client-only: optimistic message waiting for the server. */
   pending?: boolean;

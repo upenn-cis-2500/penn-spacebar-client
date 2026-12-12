@@ -46,11 +46,11 @@ Spacebar quirks handled here: `GUILD_CREATE` uses the "client state v2" guild sh
 
 ## Working today
 
-Sign in (including TOTP), register, create and join servers, invites, text channels with categories, DMs list, message history with infinite scroll, sending with optimistic updates, file attachments, typing indicators, member list with roles and presence, reconnect.
+Sign in (including TOTP), register, create and join servers, invite links with a landing page, text channels with categories, DMs (start one from a profile or the + button), message history with infinite scroll, date dividers and a "new messages" line, sending with optimistic updates, file attachments (picker, paste or drag and drop, with image previews), replies, reactions, editing (Up arrow edits your last message) and deleting, `@`/`#`/`:emoji:` autocomplete, unread and mention badges with a tab-title count and desktop notifications, profile popovers, typing indicators, member list with roles and presence, a phone layout, and reconnect.
 
 ## Not yet
 
-Message edit/delete UI, reactions, unread badges, settings screens, threads, search, voice and video.
+Settings screens (user, server, channels, roles), threads, search and a quick switcher, pins, custom emoji, link embeds, and voice and video.
 
 ## License
 

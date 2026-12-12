@@ -38,7 +38,7 @@ export function CreateGuildDialog({ open, onOpenChange }: { open: boolean; onOpe
 
   const join = (e: FormEvent) => {
     e.preventDefault();
-    const code = invite.trim().split("/").pop()!;
+    const code = invite.trim().replace(/\/+$/, "").split("/").pop()!;
     run(async () => {
       const res = await api<{ guild?: { id: string }; guild_id?: string }>(`/invites/${code}`, { method: "POST" });
       return res.guild?.id ?? res.guild_id ?? "@me";
@@ -60,7 +60,7 @@ export function CreateGuildDialog({ open, onOpenChange }: { open: boolean; onOpe
       <form onSubmit={join} className="space-y-2">
         <Label htmlFor="invite">Invite link or code</Label>
         <div className="flex gap-2">
-          <Input id="invite" placeholder="aBcD1234" value={invite} onChange={(e) => setInvite(e.target.value)} required />
+          <Input id="invite" placeholder="https://…/invite/aBcD1234 or aBcD1234" value={invite} onChange={(e) => setInvite(e.target.value)} required />
           <Button variant="secondary" disabled={busy}>
             Join
           </Button>
