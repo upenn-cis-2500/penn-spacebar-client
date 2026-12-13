@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { UserAvatar } from "@/components/ui/avatar";
+import { UserPopover } from "@/components/UserPopover";
 import type { Member, Role } from "@/lib/types";
 import { useStore } from "@/store";
 
@@ -38,7 +39,7 @@ export function MemberList({ guildId }: { guildId: string }) {
   const sorted = [...groups.values()].sort((a, b) => b.position - a.position);
 
   return (
-    <aside className="hidden w-60 shrink-0 overflow-y-auto bg-sidebar px-2 py-4 lg:block">
+    <aside aria-label="Members" className="hidden w-60 shrink-0 overflow-y-auto bg-sidebar px-2 py-4 lg:block">
       {!members && <p className="px-2 text-sm text-faint">Loading members…</p>}
       {sorted.map((g) => (
         <div key={g.title} className="mb-4">
@@ -51,12 +52,14 @@ export function MemberList({ guildId }: { guildId: string }) {
               const color = hex(topRole(m, (r) => r.color !== 0)?.color ?? 0);
               const status = presences[m.user.id] ?? (m.user.id === meId ? "online" : "offline");
               return (
-                <div key={m.user.id} className={`flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-hover/60 ${status === "offline" ? "opacity-50" : ""}`}>
-                  <UserAvatar user={m.user} size={32} status={status} />
-                  <span className="truncate text-[15px] font-medium" style={{ color }}>
-                    {m.nick || m.user.global_name || m.user.username}
-                  </span>
-                </div>
+                <UserPopover key={m.user.id} user={m.user} guildId={guildId} side="left">
+                  <button className={`flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-hover/60 ${status === "offline" ? "opacity-50" : ""}`}>
+                    <UserAvatar user={m.user} size={32} status={status} />
+                    <span className="truncate text-[15px] font-medium" style={{ color }}>
+                      {m.nick || m.user.global_name || m.user.username}
+                    </span>
+                  </button>
+                </UserPopover>
               );
             })}
         </div>

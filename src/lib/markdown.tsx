@@ -1,4 +1,5 @@
 import { Fragment, useState, type ReactNode } from "react";
+import { replaceShortcodes } from "@/lib/emoji";
 import { useStore } from "@/store";
 
 /**
@@ -33,6 +34,8 @@ const rules: { re: RegExp; render: (m: RegExpExecArray, key: number) => ReactNod
   { re: /\|\|([\s\S]+?)\|\|/, render: (m, k) => <Spoiler key={k}>{inline(m[1]!)}</Spoiler> },
   { re: /(?:\*([^*\n]+)\*|\b_([^_\n]+)_\b)/, render: (m, k) => <em key={k}>{inline(m[1] ?? m[2]!)}</em> },
   { re: /<@!?(\d+)>/, render: (m, k) => <UserMention key={k} id={m[1]!} /> },
+  { re: /<@&(\d+)>/, render: (m, k) => <RoleMention key={k} id={m[1]!} /> },
+  { re: /@(everyone|here)\b/, render: (m, k) => <span key={k} className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200">@{m[1]}</span> },
   { re: /<#(\d+)>/, render: (m, k) => <ChannelMention key={k} id={m[1]!} /> },
   {
     re: /https?:\/\/[^\s<]+[^\s<.,:;"')\]]/,
@@ -55,10 +58,10 @@ function inline(text: string): ReactNode[] {
       if (m && (!best || m.index < best.m.index)) best = { m, rule };
     }
     if (!best) {
-      out.push(rest);
+      out.push(replaceShortcodes(rest));
       break;
     }
-    if (best.m.index > 0) out.push(rest.slice(0, best.m.index));
+    if (best.m.index > 0) out.push(replaceShortcodes(rest.slice(0, best.m.index)));
     out.push(best.rule.render(best.m, key++));
     rest = rest.slice(best.m.index + best.m[0].length);
   }
@@ -69,6 +72,10 @@ function Spoiler({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(false);
   return (
     <span
+      role={shown ? undefined : "button"}
+      tabIndex={shown ? undefined : 0}
+      aria-label={shown ? undefined : "Spoiler, press to reveal"}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setShown(true)}
       onClick={() => setShown(true)}
       className={shown ? "rounded bg-white/10 px-0.5" : "cursor-pointer rounded bg-faint px-0.5 text-transparent select-none"}
     >
@@ -91,4 +98,20 @@ function UserMention({ id }: { id: string }) {
 function ChannelMention({ id }: { id: string }) {
   const name = useStore((s) => s.channels[id]?.name);
   return <span className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200">#{name ?? "unknown"}</span>;
+}
+
+function RoleMention({ id }: { id: string }) {
+  const role = useStore((s) => {
+    for (const g of Object.values(s.guilds)) {
+      const r = g.roles.find((x) => x.id === id);
+      if (r) return r;
+    }
+    return null;
+  });
+  const color = role?.color ? `#${role.color.toString(16).padStart(6, "0")}` : undefined;
+  return (
+    <span className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200" style={color ? { color, background: `${color}33` } : undefined}>
+      @{role?.name ?? "deleted-role"}
+    </span>
+  );
 }
