@@ -8,8 +8,8 @@ import { useStore } from "@/store";
 
 function Shell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,_#2b2552_0%,_#12131a_60%)] p-4">
-      <div className="w-full max-w-md rounded-2xl bg-sidebar/95 p-8 shadow-2xl shadow-black/50 ring-1 ring-white/5">
+    <div className="flex min-h-full items-center justify-center auth-backdrop p-4">
+      <div className="w-full max-w-md rounded-2xl bg-sidebar/95 p-8 shadow-2xl shadow-black/50 ring-1 ring-line">
         <div className="mb-6 text-center">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="mx-auto mb-4 h-12 w-12" />
           <h1 className="text-2xl font-bold">{title}</h1>

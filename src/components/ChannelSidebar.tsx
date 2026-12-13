@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router";
-import { ChevronDown, Hash, LogOut, Megaphone, Plus, UserPlus, Volume2 } from "lucide-react";
+import { ChevronDown, Hash, LogOut, Megaphone, Palette, Plus, UserPlus, Volume2 } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { AppearanceDialog } from "@/components/AppearanceDialog";
 import { api } from "@/lib/api";
 import { ChannelType, type Channel, type Member } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -19,9 +20,9 @@ function useChannelUnread(channelId: string) {
 }
 
 function ChannelIcon({ type }: { type: number }) {
-  if (type === ChannelType.GuildVoice) return <Volume2 className="h-5 w-5 shrink-0 text-faint" />;
-  if (type === ChannelType.GuildAnnouncement) return <Megaphone className="h-5 w-5 shrink-0 text-faint" />;
-  return <Hash className="h-5 w-5 shrink-0 text-faint" />;
+  if (type === ChannelType.GuildVoice) return <Volume2 className="h-5 w-5 shrink-0 opacity-60" />;
+  if (type === ChannelType.GuildAnnouncement) return <Megaphone className="h-5 w-5 shrink-0 opacity-60" />;
+  return <Hash className="h-5 w-5 shrink-0 opacity-60" />;
 }
 
 function ChannelLink({ to, channelId, children }: { to: string; channelId: string; children: React.ReactNode }) {
@@ -33,7 +34,7 @@ function ChannelLink({ to, channelId, children }: { to: string; channelId: strin
       className={({ isActive }) =>
         cn(
           "relative flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[15px]",
-          isActive ? "bg-hover text-fg" : unread ? "font-semibold text-fg hover:bg-hover/60" : "text-muted hover:bg-hover/60 hover:text-fg",
+          isActive ? "bg-active text-active-fg" : unread ? "font-semibold text-fg hover:bg-hover/60" : "text-muted hover:bg-hover/60 hover:text-fg",
         )
       }
     >
@@ -81,7 +82,7 @@ function GuildChannels({ guildId }: { guildId: string }) {
 
   return (
     <>
-      <header className="flex h-12 items-center justify-between border-b border-black/30 px-4 shadow-sm">
+      <header className="flex h-12 items-center justify-between border-b border-line px-4 shadow-sm">
         <h2 className="truncate font-semibold">{guild.name}</h2>
         <Tooltip label="Invite people" side="bottom">
           <button onClick={createInvite} className="text-muted hover:text-fg" aria-label="Invite people">
@@ -181,7 +182,7 @@ function DirectMessages() {
   const [creating, setCreating] = useState(false);
   return (
     <>
-      <header className="flex h-12 items-center justify-between border-b border-black/30 px-4 font-semibold shadow-sm">
+      <header className="flex h-12 items-center justify-between border-b border-line px-4 font-semibold shadow-sm">
         Direct messages
         <Tooltip label="New message" side="bottom">
           <button onClick={() => setCreating(true)} className="text-muted hover:text-fg" aria-label="New message">
@@ -204,6 +205,7 @@ function UserPanel() {
   const me = useStore((s) => s.me);
   const status = useStore((s) => s.status);
   const logout = useStore((s) => s.logout);
+  const [appearance, setAppearance] = useState(false);
   if (!me) return null;
   return (
     <div className="flex h-[52px] items-center gap-2 bg-rail/60 px-2">
@@ -212,6 +214,12 @@ function UserPanel() {
         <div className="truncate text-sm font-semibold">{me.global_name || me.username}</div>
         <div className="truncate text-xs text-muted">{status === "ready" ? me.username : status}</div>
       </div>
+      <Tooltip label="Themes and appearance" side="top">
+        <button onClick={() => setAppearance(true)} className="rounded p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Themes and appearance">
+          <Palette className="h-4 w-4" />
+        </button>
+      </Tooltip>
+      <AppearanceDialog open={appearance} onOpenChange={setAppearance} />
       <Tooltip label="Log out" side="top">
         <button onClick={logout} className="rounded p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Log out">
           <LogOut className="h-4 w-4" />

@@ -40,6 +40,7 @@ In development the client talks to the server at `VITE_INSTANCE_URL` (default `h
 | Gateway | `src/lib/gateway.ts` | JSON WebSocket: hello, identify, heartbeat, resume, reconnect with backoff. |
 | State | `src/store/index.ts` | One Zustand store fed by gateway events (READY, MESSAGE_*, GUILD_*, CHANNEL_*, TYPING_START, GUILD_MEMBERS_CHUNK, ...). |
 | UI | `src/components`, `src/pages` | Guild rail, channel sidebar, message pane and composer, member list, auth pages. |
+| Themes | `src/lib/themes.ts`, `src/lib/appearance.ts` | Palettes, backgrounds and fonts; writes the `--color-*` CSS variables at runtime. |
 | Markdown | `src/lib/markdown.tsx` | Safe subset rendered to React elements, never `innerHTML`. |
 
 Spacebar quirks handled here: `GUILD_CREATE` uses the "client state v2" guild shape (fields under `properties`), and `GET /guilds/:id/members` omits user objects, so the member list is loaded over the gateway (op 8).
@@ -48,10 +49,23 @@ Spacebar quirks handled here: `GUILD_CREATE` uses the "client state v2" guild sh
 
 Sign in (including TOTP), register, create and join servers, invite links with a landing page, text channels with categories, DMs (start one from a profile or the + button), message history with infinite scroll, date dividers and a "new messages" line, sending with optimistic updates, file attachments (picker, paste or drag and drop, with image previews), replies, reactions, editing (Up arrow edits your last message) and deleting, `@`/`#`/`:emoji:` autocomplete, unread and mention badges with a tab-title count and desktop notifications, profile popovers, typing indicators, member list with roles and presence, a phone layout, and reconnect.
 
+## Themes and backgrounds
+
+The palette button next to your name opens **Appearance**. Settings are saved in the browser, not on the server.
+
+- **14 themes**: Spacebar, Midnight, Daylight, Ocean, Sunset and Terminal; Slack-style Plum, Penn and Evergreen (a coloured sidebar next to a light message pane); and the Catppuccin (Mocha and Latte), Dracula, Nord and Rosé Pine palettes.
+- **Accent color** picker, and a font choice (Inter, system, rounded, serif or mono).
+- **Backgrounds**: six built-in ones drawn with CSS (no image files), an uploaded image, or an image link, with panel opacity, darken and blur sliders.
+- **Custom CSS**, like BetterDiscord's or Vencord's "Quick CSS". Every colour is a CSS variable, so a theme can be as short as `:root { --color-accent: hotpink; }`. The variables are `--color-rail`, `-sidebar`, `-pane`, `-elevated`, `-hover`, `-line`, `-fg`, `-muted`, `-faint`, `-accent`, `-accent-fg`, `-accent-2`, `-active`, `-active-fg`, `-mention`, `-online` and `-danger`. The server rail and channel list are under `[data-surface="nav"]`, the rest of the app under `[data-surface="main"]`.
+
+Discord themes for BetterDiscord or Vencord can't be loaded as-is, because they target the class names of Discord's own app. Their colours carry over by setting the variables above. Screenshots of every theme are in [docs/themes](docs/themes), and `scripts/theme-screenshots.cjs` regenerates them against a mock server.
+
+To add a theme, add an entry to `THEMES` in `src/lib/themes.ts`.
+
 ## Not yet
 
 Settings screens (user, server, channels, roles), threads, search and a quick switcher, pins, custom emoji, link embeds, and voice and video.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE). Some theme palettes come from MIT-licensed projects; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
