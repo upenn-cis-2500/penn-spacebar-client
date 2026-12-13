@@ -111,7 +111,8 @@ const shots = [
       await page.getByText('Anyone want to pair').waitFor({ timeout: 8000 });
       await page.waitForTimeout(500);
       if (s.dialog) {
-        await page.getByRole('button', { name: 'Themes and appearance' }).click();
+        await page.getByRole('button', { name: 'User Settings' }).click();
+        await page.getByRole('button', { name: 'Appearance' }).click();
         await page.waitForTimeout(400);
         if (s.dialog === 'bg') { await page.getByText('Panel opacity').scrollIntoViewIfNeeded(); await page.waitForTimeout(200); }
       }

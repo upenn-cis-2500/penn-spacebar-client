@@ -48,6 +48,11 @@ export class Gateway {
     this.onStatus = onStatus;
   }
 
+  /** Use a new token for future identifies/resumes (after a password change). */
+  setToken(token: string) {
+    this.token = token;
+  }
+
   connect() {
     this.stopped = false;
     const base = this.resumeUrl ?? this.url;
