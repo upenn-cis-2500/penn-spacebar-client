@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router";
-import { ChevronDown, Hash, LogOut, Megaphone, Palette, Plus, UserPlus, Volume2 } from "lucide-react";
+import { ChevronDown, Hash, Megaphone, Plus, Settings, UserPlus, Volume2 } from "lucide-react";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { AppearanceDialog } from "@/components/AppearanceDialog";
+import { UserPopover } from "@/components/UserPopover";
 import { api } from "@/lib/api";
 import { ChannelType, type Channel, type Member } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -204,25 +204,22 @@ function DirectMessages() {
 function UserPanel() {
   const me = useStore((s) => s.me);
   const status = useStore((s) => s.status);
-  const logout = useStore((s) => s.logout);
-  const [appearance, setAppearance] = useState(false);
+  const openSettings = useStore((s) => s.openSettings);
   if (!me) return null;
   return (
-    <div className="flex h-[52px] items-center gap-2 bg-rail/60 px-2">
-      <UserAvatar user={me} size={32} status={status === "ready" ? "online" : "offline"} />
-      <div className="min-w-0 flex-1 leading-tight">
-        <div className="truncate text-sm font-semibold">{me.global_name || me.username}</div>
-        <div className="truncate text-xs text-muted">{status === "ready" ? me.username : status}</div>
-      </div>
-      <Tooltip label="Themes and appearance" side="top">
-        <button onClick={() => setAppearance(true)} className="rounded p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Themes and appearance">
-          <Palette className="h-4 w-4" />
+    <div className="flex h-[52px] items-center gap-1 bg-rail/60 px-2">
+      <UserPopover user={me} side="top">
+        <button className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 pl-0.5 pr-1 text-left hover:bg-hover" aria-label="Your profile">
+          <UserAvatar user={me} size={32} status={status === "ready" ? "online" : "offline"} />
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="truncate text-sm font-semibold">{me.global_name || me.username}</div>
+            <div className="truncate text-xs text-muted">{status === "ready" ? me.pronouns || me.username : status}</div>
+          </div>
         </button>
-      </Tooltip>
-      <AppearanceDialog open={appearance} onOpenChange={setAppearance} />
-      <Tooltip label="Log out" side="top">
-        <button onClick={logout} className="rounded p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="Log out">
-          <LogOut className="h-4 w-4" />
+      </UserPopover>
+      <Tooltip label="User Settings" side="top">
+        <button onClick={() => openSettings("account")} className="rounded p-1.5 text-muted hover:bg-hover hover:text-fg" aria-label="User Settings">
+          <Settings className="h-4 w-4" />
         </button>
       </Tooltip>
     </div>

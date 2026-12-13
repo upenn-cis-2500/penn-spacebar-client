@@ -1,4 +1,4 @@
-import type { User } from "./types";
+import type { PrivateUser, User, UserProfile } from "./types";
 
 /** Endpoints for the Spacebar instance, discovered from /.well-known/spacebar/client. */
 export interface Instance {
@@ -73,6 +73,13 @@ function describeError(body: unknown): string | null {
   return msgs[0] ?? b.message ?? null;
 }
 
+/** Pulls the message for one field out of Spacebar's `{ errors: { field: { _errors: [...] } } }`. */
+export function fieldError(e: unknown, field: string): string | null {
+  if (!(e instanceof ApiError)) return null;
+  const errs = (e.body as { errors?: Record<string, { _errors?: { message: string }[] }> })?.errors;
+  return errs?.[field]?._errors?.[0]?.message ?? null;
+}
+
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const inst = await getInstance();
   const headers = new Headers(init.headers);
@@ -110,16 +117,55 @@ export const auth = {
   totp: (code: string, ticket: string) => api<LoginResponse>("/auth/mfa/totp", { method: "POST", json: { code, ticket } }),
   register: (body: { username: string; email: string; password: string; date_of_birth: string }) =>
     api<LoginResponse>("/auth/register", { method: "POST", json: { ...body, consent: true } }),
-  me: () => api<User>("/users/@me"),
+  me: () => api<PrivateUser>("/users/@me"),
   // Ask the server to email a reset link (204, no body).
   forgot: (login: string) => api<null>("/auth/forgot", { method: "POST", json: { login } }),
   // Complete a reset with the token from the link fragment; returns a fresh session token.
   reset: (password: string, token: string) => api<LoginResponse>("/auth/reset", { method: "POST", json: { password, token } }),
 };
 
-/** CDN helpers. */
+/** The response to PATCH /users/@me. A password change also returns a fresh token, which Discord calls `token` and Spacebar `newToken`. */
+export type UserUpdateResponse = PrivateUser & { token?: string; newToken?: string };
+
+/** Fields of PATCH /users/@me. Changing username, email or password needs the current `password`. */
+export interface UserModify {
+  username?: string;
+  global_name?: string | null;
+  avatar?: string | null; // data: URL, or null to remove
+  email?: string;
+  password?: string;
+  new_password?: string;
+}
+
+/** Fields of PATCH /users/@me/profile. */
+export interface ProfileModify {
+  bio?: string;
+  pronouns?: string;
+  accent_color?: number | null;
+  banner?: string | null; // data: URL, or null to remove
+}
+
+export const users = {
+  update: (body: UserModify) => api<UserUpdateResponse>("/users/@me", { method: "PATCH", json: body }),
+  updateProfile: (body: ProfileModify) => api<Partial<User>>("/users/@me/profile", { method: "PATCH", json: body }),
+  profile: (id: string, guildId?: string | null) =>
+    api<UserProfile>(`/users/${id}/profile?with_mutual_guilds=false${guildId ? `&guild_id=${guildId}` : ""}`),
+  // Both take the current password; the account is signed out on success (204).
+  disable: (password: string) => api<null>("/users/@me/disable", { method: "POST", json: { password } }),
+  delete: (password: string) => api<null>("/users/@me/delete", { method: "POST", json: { password } }),
+};
+
+/** CDN helpers. Hashes starting with `a_` are animated. */
 export function avatarUrl(cdn: string, user: Pick<User, "id" | "avatar">, size = 80): string | null {
-  return user.avatar ? `${cdn}/avatars/${user.id}/${user.avatar}.png?size=${size}` : null;
+  if (!user.avatar) return null;
+  if (user.avatar.startsWith("data:")) return user.avatar; // unsaved preview
+  return `${cdn}/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=${size}`;
+}
+
+export function bannerUrl(cdn: string, user: Pick<User, "id" | "banner">, size = 600): string | null {
+  if (!user.banner) return null;
+  if (user.banner.startsWith("data:")) return user.banner;
+  return `${cdn}/banners/${user.id}/${user.banner}.${user.banner.startsWith("a_") ? "gif" : "png"}?size=${size}`;
 }
 
 export function guildIconUrl(cdn: string, guild: { id: string; icon?: string | null }, size = 96): string | null {

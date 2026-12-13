@@ -8,6 +8,27 @@ export interface User {
   global_name?: string | null;
   avatar?: string | null;
   bot?: boolean;
+  // Profile fields (present on the signed-in user and in /users/:id/profile).
+  banner?: string | null;
+  accent_color?: number | null;
+  bio?: string | null;
+  pronouns?: string | null;
+}
+
+/** The signed-in user as GET /users/@me returns it. */
+export interface PrivateUser extends User {
+  email?: string | null;
+  phone?: string | null;
+  verified?: boolean;
+  mfa_enabled?: boolean;
+  premium_since?: string | null;
+}
+
+/** GET /users/:id/profile (only the parts the client shows). */
+export interface UserProfile {
+  user: User;
+  user_profile?: { bio?: string | null; pronouns?: string | null; accent_color?: number | null; banner?: string | null };
+  premium_since?: string | null;
 }
 
 export const ChannelType = {

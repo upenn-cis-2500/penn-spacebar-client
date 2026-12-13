@@ -1,29 +1,55 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Pencil } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
-import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ProfileCard } from "@/components/ProfileCard";
+import { users } from "@/lib/api";
 import type { User } from "@/lib/types";
 import { useStore } from "@/store";
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
+
+/** Profile fields fetched on first open, so popovers don't refetch every time. */
+const profileCache = new Map<string, Partial<User>>();
 
 /** Click a name or avatar to see who someone is and message them, like Discord's profile popout. */
 export function UserPopover({ user, guildId, children, side = "right" }: { user: User; guildId?: string | null; children: ReactNode; side?: "right" | "left" | "top" | "bottom" }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const meId = useStore((s) => s.me?.id);
+  const me = useStore((s) => s.me);
   const openDm = useStore((s) => s.openDm);
+  const openSettings = useStore((s) => s.openSettings);
   const member = useStore((s) => (guildId ? s.members[guildId]?.find((m) => m.user.id === user.id) : undefined));
   const roles = useStore((s) => (guildId ? s.guilds[guildId]?.roles : undefined));
   const status = useStore((s) => s.presences[user.id]);
+  const isMe = user.id === me?.id;
+  const [profile, setProfile] = useState<Partial<User> | undefined>(() => profileCache.get(user.id));
+
+  // Message authors don't carry bio/banner/pronouns, so fetch the profile when the card opens.
+  useEffect(() => {
+    if (!open || isMe || user.bot) return;
+    let live = true;
+    users
+      .profile(user.id, guildId)
+      .then((p) => {
+        const up = p.user_profile ?? {};
+        const merged: Partial<User> = { ...p.user, bio: up.bio ?? p.user.bio, pronouns: up.pronouns ?? p.user.pronouns, banner: up.banner ?? p.user.banner, accent_color: up.accent_color ?? p.user.accent_color };
+        profileCache.set(user.id, merged);
+        if (live) setProfile(merged);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [open, isMe, user.id, user.bot, guildId]);
+
+  const shown: User = isMe && me ? me : { ...user, ...profile, id: user.id };
   const memberRoles = (member?.roles ?? [])
     .map((id) => roles?.find((r) => r.id === id))
     .filter((r) => !!r && r.name !== "@everyone")
     .sort((a, b) => b!.position - a!.position);
-  const name = member?.nick || user.global_name || user.username;
 
   async function message() {
     setError(null);
@@ -37,16 +63,8 @@ export function UserPopover({ user, guildId, children, side = "right" }: { user:
   }
 
   return (
-    <Popover trigger={children} side={side} open={open} onOpenChange={setOpen} className="w-72 overflow-hidden">
-      <div className="h-14 bg-accent/60" />
-      <div className="px-4 pb-4">
-        <UserAvatar user={user} size={72} status={status ?? (user.id === meId ? "online" : undefined)} className="-mt-9 rounded-full ring-[6px] ring-rail" />
-        <div className="mt-2 text-lg font-bold leading-tight">{name}</div>
-        <div className="text-sm text-muted">
-          {user.username}
-          {user.discriminator && user.discriminator !== "0" ? `#${user.discriminator}` : ""}
-          {user.bot && <span className="ml-1.5 rounded bg-accent px-1 text-[10px] font-semibold uppercase text-accent-fg">bot</span>}
-        </div>
+    <Popover trigger={children} side={side} open={open} onOpenChange={setOpen} className="w-[300px] overflow-hidden">
+      <ProfileCard user={shown} nick={member?.nick} status={status ?? (isMe ? "online" : undefined)} className="rounded-none">
         {member?.joined_at && <div className="mt-3 text-xs text-muted">Member since {new Date(member.joined_at).toLocaleDateString()}</div>}
         {memberRoles.length > 0 && (
           <div className="mt-3">
@@ -61,13 +79,27 @@ export function UserPopover({ user, guildId, children, side = "right" }: { user:
             </div>
           </div>
         )}
-        {user.id !== meId && !user.bot && (
-          <Button className="mt-4 w-full" size="sm" onClick={message}>
-            <MessageCircle className="h-4 w-4" /> Message
+        {isMe ? (
+          <Button
+            className="mt-4 w-full"
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setOpen(false);
+              openSettings("profile");
+            }}
+          >
+            <Pencil className="h-4 w-4" /> Edit profile
           </Button>
+        ) : (
+          !user.bot && (
+            <Button className="mt-4 w-full" size="sm" onClick={message}>
+              <MessageCircle className="h-4 w-4" /> Message
+            </Button>
+          )
         )}
         {error && <p className="mt-2 text-xs text-danger">{error}</p>}
-      </div>
+      </ProfileCard>
     </Popover>
   );
 }

@@ -5,6 +5,7 @@ import { GuildRail } from "@/components/GuildRail";
 import { ChannelSidebar } from "@/components/ChannelSidebar";
 import { MessagePane } from "@/components/MessagePane";
 import { MemberList } from "@/components/MemberList";
+import { UserSettings } from "@/components/settings/UserSettings";
 import { tokenStore } from "@/lib/api";
 import { requestNotificationPermission } from "@/lib/notify";
 import { ChannelType } from "@/lib/types";
@@ -104,6 +105,7 @@ export function AppShell() {
         />
       )}
       {guild && channelId && showMembers && <MemberList guildId={guild.id} />}
+      <UserSettings />
       {status === "reconnecting" && (
         <div className="fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full bg-amber-500 px-4 py-1 text-sm font-medium text-black shadow">Reconnecting…</div>
       )}

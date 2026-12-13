@@ -1,6 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Check, ImagePlus, RotateCcw, X } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
+import { Check, ImagePlus, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { backgroundCss, imageFileToDataUrl, safeImageUrl, useAppearance, type Background } from "@/lib/appearance";
@@ -67,7 +66,8 @@ function Slider({ label, value, min, max, unit, onChange }: { label: string; val
   );
 }
 
-export function AppearanceDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+/** Settings → Appearance: theme, accent, background, font and custom CSS (saved in this browser). */
+export function AppearanceSettings() {
   const a = useAppearance();
   const fileRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(a.background.kind === "image" && !a.background.src.startsWith("data:") ? a.background.src : "");
@@ -98,17 +98,11 @@ export function AppearanceDialog({ open, onOpenChange }: { open: boolean; onOpen
   const tile = "relative h-14 overflow-hidden rounded-lg ring-2 transition-transform hover:-translate-y-0.5";
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Appearance"
-      description="Saved in this browser only. Changes show behind this window as you pick them."
-      className="md:left-auto md:right-6 md:w-[min(560px,92vw)] md:translate-x-0"
-      overlayClassName="bg-black/20"
-    >
+    <>
+      <p className="-mt-3 mb-6 text-sm text-muted">Saved in this browser only. Changes apply as you pick them.</p>
       <div className="space-y-6">
         <Section title="Theme">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {THEMES.map((t) => (
               <ThemeSwatch key={t.id} theme={t} selected={t.id === a.theme} onPick={() => a.set({ theme: t.id })} />
             ))}
@@ -228,15 +222,12 @@ export function AppearanceDialog({ open, onOpenChange }: { open: boolean; onOpen
           />
         </Section>
 
-        <div className="flex justify-between border-t border-line pt-4">
+        <div className="border-t border-line pt-4">
           <Button variant="ghost" size="sm" onClick={() => a.reset()}>
-            <RotateCcw className="h-3.5 w-3.5" /> Reset all
-          </Button>
-          <Button size="sm" onClick={() => onOpenChange(false)}>
-            <X className="h-3.5 w-3.5" /> Done
+            <RotateCcw className="h-3.5 w-3.5" /> Reset appearance
           </Button>
         </div>
       </div>
-    </Dialog>
+    </>
   );
 }

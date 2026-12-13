@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { api, getInstance, tokenStore, type Instance } from "@/lib/api";
 import { Gateway, Op } from "@/lib/gateway";
 import { notifyMessage } from "@/lib/notify";
-import { ChannelType, type Channel, type Emoji, type Guild, type Member, type Message, type Reaction, type User } from "@/lib/types";
+import { ChannelType, type Channel, type Emoji, type Guild, type Member, type Message, type PrivateUser, type Reaction, type User } from "@/lib/types";
 import { snowflakeDate } from "@/lib/utils";
 
 type Status = "idle" | "connecting" | "ready" | "reconnecting" | "closed";
@@ -13,10 +13,14 @@ export interface ReadState {
   mentions: number;
 }
 
+export type SettingsTab = "account" | "profile" | "appearance";
+
 interface State {
   instance: Instance | null;
   status: Status;
-  me: User | null;
+  me: PrivateUser | null;
+  /** Which User Settings tab is open, or null when settings are closed. */
+  settingsTab: SettingsTab | null;
   guilds: Record<string, Guild>;
   guildOrder: string[];
   /** All channels by id: guild channels and DMs. */
@@ -44,6 +48,9 @@ interface State {
   setActiveChannel: (channelId: string | null) => void;
   ackChannel: (channelId: string) => void;
   openDm: (userId: string) => Promise<string>;
+  openSettings: (tab: SettingsTab | null) => void;
+  /** Merges fields of the signed-in user (from a PATCH response or USER_UPDATE) everywhere they're shown. */
+  applyMe: (patch: Partial<PrivateUser> & { token?: string; newToken?: string }) => void;
 }
 
 let gateway: Gateway | null = null;
@@ -191,6 +198,9 @@ export const useStore = create<State>((set, get) => {
         set({ me: d.user, guilds, guildOrder: Object.keys(guilds), channels, dmIds: dms.map((c) => c.id), readStates, messages: {}, hasMore: {}, members: {} });
         break;
       }
+      case "USER_UPDATE":
+        if (d.id === get().me?.id) get().applyMe(d);
+        break;
       case "__AUTH_FAILED":
         get().logout();
         break;
@@ -338,6 +348,7 @@ export const useStore = create<State>((set, get) => {
     instance: null,
     status: "idle",
     me: null,
+    settingsTab: null,
     guilds: {},
     guildOrder: [],
     channels: {},
@@ -367,6 +378,7 @@ export const useStore = create<State>((set, get) => {
       set({
         status: "idle",
         me: null,
+        settingsTab: null,
         guilds: {},
         guildOrder: [],
         channels: {},
@@ -484,6 +496,33 @@ export const useStore = create<State>((set, get) => {
       if (lastAckSent[channelId] === last) return;
       lastAckSent[channelId] = last;
       api(`/channels/${channelId}/messages/${last}/ack`, { method: "POST", json: {} }).catch(() => {});
+    },
+
+    openSettings(tab) {
+      set({ settingsTab: tab });
+    },
+
+    applyMe(patch) {
+      const { token, newToken, ...fields } = patch;
+      // A password change signs out other sessions and hands this one a fresh token.
+      const fresh = newToken ?? token;
+      if (fresh) {
+        tokenStore.set(fresh);
+        gateway?.setToken(fresh);
+      }
+      const me = get().me;
+      if (!me) return;
+      // Only keep keys the server actually sent; USER_UPDATE carries the whole user.
+      const next: PrivateUser = { ...me, ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) };
+      const pub: User = { id: next.id, username: next.username, discriminator: next.discriminator, global_name: next.global_name, avatar: next.avatar, bot: next.bot };
+      set((s) => {
+        const messages: Record<string, Message[]> = {};
+        for (const [cid, list] of Object.entries(s.messages))
+          messages[cid] = list.some((m) => m.author.id === me.id) ? list.map((m) => (m.author.id === me.id ? { ...m, author: { ...m.author, ...pub } } : m)) : list;
+        const members: Record<string, Member[]> = {};
+        for (const [gid, list] of Object.entries(s.members)) members[gid] = list.map((m) => (m.user.id === me.id ? { ...m, user: { ...m.user, ...pub } } : m));
+        return { me: next, messages, members };
+      });
     },
 
     async openDm(userId) {
