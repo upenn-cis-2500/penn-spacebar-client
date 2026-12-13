@@ -65,7 +65,7 @@ export function AppShell() {
   if (status === "idle" && !tokenStore.get()) return <Navigate to="/login" replace />;
   if (!me) {
     return (
-      <div className="flex h-full items-center justify-center gap-3 bg-rail text-muted">
+      <div className="auth-backdrop flex h-full items-center justify-center gap-3 text-muted">
         <Loader2 className="h-5 w-5 animate-spin" /> Connecting…
       </div>
     );
@@ -77,8 +77,9 @@ export function AppShell() {
   }
 
   return (
-    <div className="relative flex h-full overflow-hidden">
+    <div data-surface="main" className="relative flex h-full overflow-hidden">
       <div
+        data-surface="nav"
         className={cn(
           "z-30 h-full shrink-0 md:static md:flex",
           navOpen ? "fixed inset-y-0 left-0 flex w-full max-w-[312px] shadow-2xl md:w-auto md:max-w-none md:shadow-none" : "hidden",

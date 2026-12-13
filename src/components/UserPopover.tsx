@@ -45,7 +45,7 @@ export function UserPopover({ user, guildId, children, side = "right" }: { user:
         <div className="text-sm text-muted">
           {user.username}
           {user.discriminator && user.discriminator !== "0" ? `#${user.discriminator}` : ""}
-          {user.bot && <span className="ml-1.5 rounded bg-accent px-1 text-[10px] font-semibold uppercase text-white">bot</span>}
+          {user.bot && <span className="ml-1.5 rounded bg-accent px-1 text-[10px] font-semibold uppercase text-accent-fg">bot</span>}
         </div>
         {member?.joined_at && <div className="mt-3 text-xs text-muted">Member since {new Date(member.joined_at).toLocaleDateString()}</div>}
         {memberRoles.length > 0 && (
@@ -54,7 +54,7 @@ export function UserPopover({ user, guildId, children, side = "right" }: { user:
             <div className="flex flex-wrap gap-1">
               {memberRoles.map((r) => (
                 <span key={r!.id} className="flex items-center gap-1 rounded bg-sidebar px-1.5 py-0.5 text-xs">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: r!.color ? hex(r!.color) : "#9399ad" }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: r!.color ? hex(r!.color) : "var(--color-muted)" }} />
                   {r!.name}
                 </span>
               ))}

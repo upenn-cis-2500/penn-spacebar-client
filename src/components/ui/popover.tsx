@@ -28,7 +28,7 @@ export function Popover({
           align={align}
           sideOffset={8}
           collisionPadding={8}
-          className={cn("z-50 rounded-lg bg-rail text-fg shadow-xl shadow-black/50 ring-1 ring-white/5 focus:outline-none", className)}
+          className={cn("z-50 rounded-lg bg-rail text-fg shadow-xl shadow-black/50 ring-1 ring-line focus:outline-none", className)}
         >
           {children}
         </P.Content>

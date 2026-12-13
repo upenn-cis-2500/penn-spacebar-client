@@ -35,7 +35,7 @@ const rules: { re: RegExp; render: (m: RegExpExecArray, key: number) => ReactNod
   { re: /(?:\*([^*\n]+)\*|\b_([^_\n]+)_\b)/, render: (m, k) => <em key={k}>{inline(m[1] ?? m[2]!)}</em> },
   { re: /<@!?(\d+)>/, render: (m, k) => <UserMention key={k} id={m[1]!} /> },
   { re: /<@&(\d+)>/, render: (m, k) => <RoleMention key={k} id={m[1]!} /> },
-  { re: /@(everyone|here)\b/, render: (m, k) => <span key={k} className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200">@{m[1]}</span> },
+  { re: /@(everyone|here)\b/, render: (m, k) => <span key={k} className="rounded bg-accent/25 px-0.5 font-medium text-mention">@{m[1]}</span> },
   { re: /<#(\d+)>/, render: (m, k) => <ChannelMention key={k} id={m[1]!} /> },
   {
     re: /https?:\/\/[^\s<]+[^\s<.,:;"')\]]/,
@@ -77,7 +77,7 @@ function Spoiler({ children }: { children: ReactNode }) {
       aria-label={shown ? undefined : "Spoiler, press to reveal"}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setShown(true)}
       onClick={() => setShown(true)}
-      className={shown ? "rounded bg-white/10 px-0.5" : "cursor-pointer rounded bg-faint px-0.5 text-transparent select-none"}
+      className={shown ? "rounded bg-fg/10 px-0.5" : "cursor-pointer rounded bg-faint px-0.5 text-transparent select-none"}
     >
       {children}
     </span>
@@ -92,12 +92,12 @@ function UserMention({ id }: { id: string }) {
     }
     return s.me?.id === id ? s.me.global_name || s.me.username : null;
   });
-  return <span className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200">@{name ?? "unknown-user"}</span>;
+  return <span className="rounded bg-accent/25 px-0.5 font-medium text-mention">@{name ?? "unknown-user"}</span>;
 }
 
 function ChannelMention({ id }: { id: string }) {
   const name = useStore((s) => s.channels[id]?.name);
-  return <span className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200">#{name ?? "unknown"}</span>;
+  return <span className="rounded bg-accent/25 px-0.5 font-medium text-mention">#{name ?? "unknown"}</span>;
 }
 
 function RoleMention({ id }: { id: string }) {
@@ -110,7 +110,7 @@ function RoleMention({ id }: { id: string }) {
   });
   const color = role?.color ? `#${role.color.toString(16).padStart(6, "0")}` : undefined;
   return (
-    <span className="rounded bg-accent/25 px-0.5 font-medium text-indigo-200" style={color ? { color, background: `${color}33` } : undefined}>
+    <span className="rounded bg-accent/25 px-0.5 font-medium text-mention" style={color ? { color, background: `${color}33` } : undefined}>
       @{role?.name ?? "deleted-role"}
     </span>
   );

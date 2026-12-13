@@ -68,7 +68,7 @@ function RailItem({
           aria-label={`${label}${mentions ? `, ${mentions} mention${mentions === 1 ? "" : "s"}` : unread ? ", unread" : ""}`}
           className={cn(
             "flex h-12 w-12 items-center justify-center overflow-hidden text-sm font-semibold transition-all duration-150",
-            active ? "rounded-2xl bg-accent text-accent-fg" : "rounded-3xl bg-elevated text-fg hover:rounded-2xl hover:bg-accent hover:text-accent-fg",
+            active ? "rounded-2xl bg-accent-gradient text-accent-fg shadow-md shadow-accent/30" : "rounded-3xl bg-elevated text-fg hover:rounded-2xl hover:bg-accent hover:text-accent-fg",
           )}
         >
           {children}

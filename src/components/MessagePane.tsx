@@ -141,7 +141,7 @@ function MessageRow({
                 <button className="font-semibold text-fg hover:underline">{name}</button>
               </UserPopover>
               {(m.author.bot || m.webhook_id) && (
-                <span className="rounded bg-accent px-1 text-[10px] font-semibold uppercase text-white">{m.webhook_id ? "app" : "bot"}</span>
+                <span className="rounded bg-accent px-1 text-[10px] font-semibold uppercase text-accent-fg">{m.webhook_id ? "app" : "bot"}</span>
               )}
               <time dateTime={m.timestamp} title={time.toLocaleString()} className="text-xs text-muted">
                 {formatTime(time)}
@@ -467,7 +467,7 @@ function Composer({
   return (
     <div className="relative px-4">
       {suggestions.length > 0 && (
-        <ul role="listbox" aria-label="Suggestions" className="absolute bottom-full left-4 right-4 mb-2 overflow-hidden rounded-lg bg-sidebar py-1 shadow-xl ring-1 ring-white/5">
+        <ul role="listbox" aria-label="Suggestions" className="absolute bottom-full left-4 right-4 mb-2 overflow-hidden rounded-lg bg-sidebar py-1 shadow-xl ring-1 ring-line">
           {suggestions.map((s, i) => (
             <li
               key={s.key}
@@ -726,7 +726,7 @@ export function MessagePane({
         if (dropped.length) setFiles([...files, ...dropped]);
       }}
     >
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-black/30 px-4 shadow-sm">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 shadow-sm">
         {onOpenNav && (
           <button onClick={onOpenNav} className="-ml-1 mr-1 text-muted hover:text-fg md:hidden" aria-label="Open navigation">
             <Menu className="h-5 w-5" />
@@ -752,7 +752,7 @@ export function MessagePane({
             {isDm && channel?.recipients?.[0] ? (
               <UserAvatar user={channel.recipients[0]} size={64} className="mb-3" />
             ) : (
-              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-elevated">
+              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-accent-gradient text-accent-fg shadow-lg shadow-accent/25">
                 <Hash className="h-9 w-9" />
               </div>
             )}
@@ -799,7 +799,7 @@ export function MessagePane({
       {scrolledUp && (
         <button
           onClick={jumpToPresent}
-          className="absolute bottom-28 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-lg"
+          className="absolute bottom-28 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-accent-gradient px-4 py-1.5 text-sm font-medium text-accent-fg shadow-lg"
         >
           {unseen > 0 ? `${unseen} new message${unseen === 1 ? "" : "s"}` : "Jump to present"}
           <ArrowDown className="h-4 w-4" />

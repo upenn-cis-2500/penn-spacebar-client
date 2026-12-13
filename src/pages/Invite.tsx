@@ -58,12 +58,12 @@ export function InvitePage() {
   const inviter = info?.inviter ? info.inviter.global_name || info.inviter.username : null;
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-[radial-gradient(ellipse_at_top,_#2b2552_0%,_#12131a_60%)] p-4">
-      <div className="w-full max-w-md rounded-2xl bg-sidebar/95 p-8 text-center shadow-2xl shadow-black/50 ring-1 ring-white/5">
+    <div className="flex min-h-full items-center justify-center auth-backdrop p-4">
+      <div className="w-full max-w-md rounded-2xl bg-sidebar/95 p-8 text-center shadow-2xl shadow-black/50 ring-1 ring-line">
         {!info && !error && <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted" />}
         {info?.guild && (
           <>
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-accent text-2xl font-semibold text-white">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-accent-gradient text-2xl font-semibold text-accent-fg">
               {icon ? <img src={icon} alt="" className="h-full w-full object-cover" /> : initials(info.guild.name)}
             </div>
             <p className="text-sm text-muted">{inviter ? `${inviter} invited you to join` : "You've been invited to join"}</p>
